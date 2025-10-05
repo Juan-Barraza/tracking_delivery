@@ -19,6 +19,15 @@ type Device struct {
 	Serial string
 }
 
+type DeliveryStop struct {
+	ID           string
+	DeliveryID   string
+	DeviceID     string
+	StopTime     time.Time
+	StopType     string
+	StopLocation *geom.Point
+}
+
 type TrackResponse struct {
 	ID        string    `json:"id"`
 	DeviceID  string    `json:"device_id"`

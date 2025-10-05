@@ -16,6 +16,17 @@ CREATE TABLE IF NOT EXISTS tracks (
         REFERENCES devices(id)
 )
 
+CREATE TABLE delivery_stops (
+    id VARCHAR(100) PRIMARY KEY, 
+    delivery_id TEXT NOT NULL,                     
+    device_id TEXT NOT NULL,       
+    stop_time TIMESTAMP WITH TIME ZONE NOT NULL,                
+    stop_type VARCHAR(50) NOT NULL,                
+    stop_location GEOGRAPHY(POINT, 4326) NOT NULL,
+);
+
+CREATE INDEX IF NOT EXISTS idx_delivery_stop_location ON delivery_stops USING GIST (stop_location);
+
 CREATE INDEX IF NOT EXISTS tracks_location_idx ON tracks USING GIST (location);
 
 
