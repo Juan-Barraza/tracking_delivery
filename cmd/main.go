@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"tracking-postgis/internal/api/router"
 	"tracking-postgis/internal/config"
+	"tracking-postgis/internal/websocket"
 )
 
 func main() {
@@ -20,7 +21,9 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
-	r := router.NewRouter(db)
+	hub := websocket.NewHub()
+	go hub.Run()
+	r := router.NewRouter(db, hub)
 
 	http.ListenAndServe(":8080", r)
 

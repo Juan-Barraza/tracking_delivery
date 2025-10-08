@@ -102,15 +102,12 @@ func (r *Repository) GetTracksByPoligon(wkt string) ([]model.Track, error) {
 				AND ST_Covers(ST_GeomFromText($1, 4326)::geography, location)`
 
 	rows, err := r.db.Query(query, wkt)
-	log.Println("CONSULTANDO....")
 	if err != nil {
 		log.Println("error to get tracks ", err)
 		return nil, err
 	}
 
-	log.Println("ANTES DE ENTRAR AL LOOP....")
 	for rows.Next() {
-		log.Println("ENTRANDO AL LOOP.....")
 		var track model.Track
 		var locationBytes []byte
 		if err := rows.Scan(
@@ -120,17 +117,12 @@ func (r *Repository) GetTracksByPoligon(wkt string) ([]model.Track, error) {
 			&locationBytes); err != nil {
 			return nil, err
 		}
-		log.Println("ESCANEANDO EN EL LOOP")
-
-		log.Printf("LA DATA VIENE VACIA DESDE DB: %v", track)
 
 		geomPoint, err := wkb.Unmarshal(locationBytes)
 		if err != nil {
 			log.Printf("error al decodificar geometría: %v", err)
 			return nil, err
 		}
-
-		log.Println("OBTENEMOS GEOM.T")
 
 		point, ok := geomPoint.(*geom.Point)
 		if !ok {

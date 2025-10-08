@@ -48,7 +48,7 @@ func CreateTable(db *sql.DB) error {
 							REFERENCES devices(id)
 					);
 
-					CREATE TABLE delivery_stops (
+					CREATE TABLE IF NOT EXISTS delivery_stops (
 						id VARCHAR(100) PRIMARY KEY, 
 						delivery_id TEXT NOT NULL,                     
 						device_id TEXT NOT NULL,    

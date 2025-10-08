@@ -12,7 +12,7 @@ import (
 )
 
 type ITrackServcie interface {
-	CreateTrack(deviceId string, lat, lon float64) error
+	CreateTrack(deviceId string, lat, lon float64) (*model.TrackResponse, error)
 	GetLatestTrack(deviceId string) (*model.TrackResponse, error)
 	GetTracksByPoligon(wkt string) ([]model.TrackResponse, error)
 }
@@ -31,11 +31,11 @@ func NewServiceTrack(repo repository.ITrackRepository) *ServiceTrack {
 	return &ServiceTrack{repo: repo}
 }
 
-func (s *ServiceTrack) CreateTrack(deviceId string, lat, lon float64) error {
+func (s *ServiceTrack) CreateTrack(deviceId string, lat, lon float64) (*model.TrackResponse, error) {
 	uuid := utils.GenUUID()
 	pointGeo, err := geom.NewPoint(geom.XY).SetSRID(4326).SetCoords(geom.Coord{lon, lat})
 	if err != nil {
-		return ErrGeneratePoint
+		return nil, ErrGeneratePoint
 	}
 
 	track := &model.Track{
@@ -46,10 +46,19 @@ func (s *ServiceTrack) CreateTrack(deviceId string, lat, lon float64) error {
 	}
 
 	if err := s.repo.InsertTrack(track); err != nil {
-		return ErrCreateTrack
+		return nil, ErrCreateTrack
 	}
 
-	return nil
+	coords := track.Location.Coords()
+	trackResponse := &model.TrackResponse{
+		ID:        track.ID,
+		DeviceID:  track.DeviceID,
+		TimeStamp: track.TimeStamp,
+		Longitude: coords.X(),
+		Latitude:  coords.Y(),
+	}
+
+	return trackResponse, nil
 }
 
 func (s *ServiceTrack) GetLatestTrack(deviceId string) (*model.TrackResponse, error) {

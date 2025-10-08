@@ -4,18 +4,21 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"tracking-postgis/internal/model"
 	"tracking-postgis/internal/service"
 	"tracking-postgis/internal/utils"
+	"tracking-postgis/internal/websocket"
 
 	"github.com/gorilla/mux"
 )
 
 type Hanlder struct {
 	service service.ITrackServcie
+	hub     *websocket.Hub
 }
 
-func NewHandler(service service.ITrackServcie) *Hanlder {
-	return &Hanlder{service: service}
+func NewHandler(service service.ITrackServcie, hub *websocket.Hub) *Hanlder {
+	return &Hanlder{service: service, hub: hub}
 }
 
 type TrackInput struct {
@@ -47,7 +50,7 @@ func (h *Hanlder) CreateTrack(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err := h.service.CreateTrack(input.DeviceId, input.Latitude, input.Longitude)
+	track, err := h.service.CreateTrack(input.DeviceId, input.Latitude, input.Longitude)
 	if err != nil {
 		if errors.Is(err, service.ErrGeneratePoint) {
 			utils.SendError(w, err, http.StatusInternalServerError)
@@ -57,6 +60,11 @@ func (h *Hanlder) CreateTrack(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	var postMessage = model.WebSocketMessage{
+		Type:    "Track_created",
+		Payload: track,
+	}
+	h.hub.Broadcast(postMessage, nil)
 	w.WriteHeader(http.StatusCreated)
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]string{"message": "Track created successfull"})
